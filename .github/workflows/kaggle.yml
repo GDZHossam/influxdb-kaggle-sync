@@ -1,0 +1,33 @@
+name: Sync InfluxDB to Kaggle
+
+on:
+  schedule:
+    - cron: '0 * * * *'   # every hour at minute 0 (change to '*/5 * * * *' for every 5 min)
+  workflow_dispatch:      # allows manual trigger
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.10'
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install influxdb-client pandas kaggle
+
+      - name: Run sync script
+        env:
+          INFLUX_URL: ${{ secrets.INFLUX_URL }}
+          INFLUXDB_TOKEN: ${{ secrets.INFLUXDB_TOKEN }}
+          INFLUX_ORG: ${{ secrets.INFLUX_ORG }}
+          INFLUX_BUCKET: ${{ secrets.INFLUX_BUCKET }}
+          KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
+          KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}
+        run: python main.py
